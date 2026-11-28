@@ -23,7 +23,6 @@
   },
   "language": "한국어",
   "effortLevel": "high",
-  "autoCompactWindow": 500000,
   "modelSettings": {
     "claude-opus-5-5": {
       "effortLevel": "high"
@@ -32,6 +31,7 @@
       "effortLevel": "low"
     }
   },
+  "autoCompactWindow": 500000,
   "advisorModel": "fable",
   "awaySummaryEnabled": false,
   "tui": "fullscreen",
