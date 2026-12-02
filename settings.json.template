@@ -31,7 +31,6 @@
       "effortLevel": "low"
     }
   },
-  "autoCompactWindow": 500000,
   "advisorModel": "fable",
   "awaySummaryEnabled": false,
   "tui": "fullscreen",

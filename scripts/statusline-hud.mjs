@@ -267,14 +267,22 @@ function compactSettings(modelId, projectDir) {
   for (const s of layers.map(readJson)) {
     if (!s) continue;
     if (typeof s.autoCompactEnabled === 'boolean') enabled = s.autoCompactEnabled;
+    // Claude Code drops a non-integer top-level value (so "auto" there means unset).
     if (Number(s.autoCompactWindow) > 0) topLevel = Number(s.autoCompactWindow);
     for (const id of ids) {
-      const w = Number(s.modelSettings?.[id]?.autoCompactWindow);
-      if (w > 0) { perModel = w; break; }
+      const raw = s.modelSettings?.[id]?.autoCompactWindow;
+      if (raw === 'auto') { perModel = 'auto'; break; } // per-model "auto" still beats the top-level number
+      if (Number(raw) > 0) { perModel = Number(raw); break; }
     }
   }
-  return { enabled, window: perModel ?? topLevel ?? null };
+  const window = perModel ?? topLevel ?? 'auto';
+  return { enabled, window: window === 'auto' ? AUTO_COMPACT_WINDOW : window };
 }
+
+// "auto" (also the default when nothing is set) is tuned per model by Claude Code
+// and not exposed to the status line: 400k on 1M-context models, the full window
+// on smaller ones. contextUsage() caps this at context_window_size, which covers both.
+const AUTO_COMPACT_WINDOW = 400_000;
 
 const fmtTokens = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : `${Math.round(n / 1000)}k`);
 
